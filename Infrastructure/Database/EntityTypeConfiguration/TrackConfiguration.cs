@@ -3,18 +3,19 @@ using Domain.Entities.Artists;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Infrastructure.Database.EntityTypeConfiguration;
+namespace Infrastructure.Database.EntityTypeConfiguration;            
 
-public class TrackConfiguration : IEntityTypeConfiguration<Track>
+public class TrackConfiguration : BaseEntityConfiguration<Track>
 {
-    public void Configure(EntityTypeBuilder<Track> builder)
+    public override void Configure(EntityTypeBuilder<Track> builder)
     {
+        base.Configure(builder);
+        
         builder.ToTable("Tracks");
-        builder.HasKey(t => t.Id);
 
         builder.Property(t => t.Title)
                .IsRequired()
-               .HasMaxLength(200);
+               .HasMaxLength(200);        
 
         builder.Property(t => t.Isr)
                .IsRequired()

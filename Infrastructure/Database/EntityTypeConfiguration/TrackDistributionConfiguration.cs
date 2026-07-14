@@ -1,4 +1,4 @@
-﻿using Domain.Entities.Tracks;
+using Domain.Entities.Tracks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;

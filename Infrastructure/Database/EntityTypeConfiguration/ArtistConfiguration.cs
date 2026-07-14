@@ -4,16 +4,17 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Infrastructure.Database.EntityTypeConfiguration;
 
-public class ArtistConfiguration : IEntityTypeConfiguration<Artist>
+public class ArtistConfiguration : BaseEntityConfiguration<Artist>
 {
-    public void Configure(EntityTypeBuilder<Artist> builder)
+    public override void Configure(EntityTypeBuilder<Artist> builder)
     {
+        base.Configure(builder);
+        
         builder.ToTable("Artists");
-        builder.HasKey(a => a.Id);
-
+        
         builder.Property(a => a.Name)
                .IsRequired()
-               .HasMaxLength(100);
+               .HasMaxLength(100);        
 
         builder.Property(a => a.Email)
                .IsRequired()
@@ -26,7 +27,6 @@ public class ArtistConfiguration : IEntityTypeConfiguration<Artist>
                .IsRequired()
                .HasMaxLength(20);
 
-        // One‑to‑many relationship: Artist -> Tracks
         builder.HasMany(a => a.Tracks)
                .WithOne(t => t.Artist)
                .HasForeignKey(t => t.ArtistId)

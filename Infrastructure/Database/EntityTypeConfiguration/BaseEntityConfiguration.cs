@@ -7,14 +7,20 @@ using System.Text;
 
 namespace Infrastructure.Database.EntityTypeConfiguration
 {
-    public abstract class BaseEntityConfiguration<T> : IEntityTypeConfiguration<T>
-      where T : BaseEntity
+  public abstract class BaseEntityConfiguration<T> : IEntityTypeConfiguration<T>
+    where T : BaseEntity
+{
+    public virtual void Configure(EntityTypeBuilder<T> builder)
     {
-        public virtual void Configure(EntityTypeBuilder<T> builder)
-        {
-            builder.HasKey(e => e.Id);
-            builder.HasQueryFilter(e => !e.IsDeleted);
-            builder.Property(e => e.IsDeleted).HasDefaultValue(false);
-        }
+        builder.HasKey(e => e.Id);
+
+        builder.Property(e => e.Id)
+               .ValueGeneratedOnAdd();
+
+        // Soft-delete global filter
+        builder.HasQueryFilter(e => !e.IsDeleted);
+
+        builder.Property(e => e.IsDeleted);
     }
+}
 }

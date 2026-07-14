@@ -1,4 +1,5 @@
 using Application.Abstractions.Behaviors;
+using Application.Extensions;
 using AutoMapper;
 using FluentValidation;
 using MediatR;
@@ -40,6 +41,8 @@ namespace Application
         static IServiceCollection AddAutoMapperServices(this IServiceCollection services)
         {
             services.AddAutoMapper(cfg => cfg.AddMaps(Assembly.GetExecutingAssembly()));
+            var serviceProvider = services.BuildServiceProvider();
+            AutoMapperExtensions.Mapper = serviceProvider.GetRequiredService<IMapper>();
             return services;
         }
         static IServiceCollection RegisterService(this IServiceCollection services) 

@@ -30,27 +30,29 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
     var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+ 
 }
 
 // Configure the HTTP request pipeline.
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.UseSwaggerUI(op => op.SwaggerEndpoint("/openapi/v1.json", ""));
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Takwene API v1");
+    });
+    
     app.MapScalarApiReference(opt =>
     {
         opt.Title = "Scalar Example";
         opt.Theme = ScalarTheme.Mars;
         opt.DefaultHttpClient = new(ScalarTarget.Http, ScalarClient.Http11);
     });
-
 }
 
 app.UseHttpsRedirection();
 
-app.UseSwagger();
-app.UseSwaggerUI();
 app.UseCors("AllowFrontend");
 app.UseAuthentication();
 

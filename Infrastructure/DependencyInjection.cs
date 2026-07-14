@@ -1,4 +1,6 @@
 using System.Text;
+using Domain.Abstractions.Contracts;
+using Infrastructure.Repositorys;
 using Application.Abstractions.Authentication;
 using Infrastructure.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -25,7 +27,8 @@ namespace Infrastructure
 
         static IServiceCollection AddService(this IServiceCollection services)
         {
-        
+            services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            services.AddScoped<IArtistRepository, ArtistRepository>();
             return services;
         }
 
