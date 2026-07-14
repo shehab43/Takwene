@@ -1,7 +1,11 @@
 using Domain.Entities;
+using Domain.Entities.Artists;
+using Domain.Entities.Dsps;
+using Domain.Entities.Tracks;
 using Infrastructure.Excetension;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
 
 namespace Infrastructure.Database
 {
@@ -16,13 +20,25 @@ namespace Infrastructure.Database
         {
             _httpContextAccessor = httpContextAccessor;
         }
+        public DbSet<Track> Tracks { get; set; }
+        public DbSet<TrackDistribution> TrackDistributions { get; set; }
+        public DbSet<Dsp> Dsps { get; set; } 
+        
+        public DbSet<Artist> Artists { get; set; }
 
-      
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
 
-           
+            modelBuilder.Entity<Track>()
+              .HasQueryFilter(x => !x.IsDeleted);
+
+            modelBuilder.Entity<Artist>().
+                HasQueryFilter(x => !x.IsDeleted);
+
+            modelBuilder.Entity<Dsp>().
+                HasQueryFilter(x => !x.IsDeleted);
 
             base.OnModelCreating(modelBuilder);
         }
