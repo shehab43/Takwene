@@ -29,6 +29,7 @@ namespace Infrastructure
         {
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             services.AddScoped<IArtistRepository, ArtistRepository>();
+            services.AddScoped<ITrackRepository, TrackRepository>();
             return services;
         }
 
