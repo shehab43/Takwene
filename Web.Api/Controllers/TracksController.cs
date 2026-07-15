@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Application.UseCases.Tracks.Commands.CreateTrack;
+using Application.UseCases.Tracks.Commands.DistributeTrack;
 using Application.UseCases.Tracks.Queries.GetTrackDetails;
 using Application.UseCases.Tracks.Queries.GetTracks;
 using Domain.Entities.Tracks;
@@ -56,4 +57,18 @@ public sealed class TracksController : ControllerBase
 
         return result.IsSuccess ? Ok(result.Value) : result.Problem();
     }
+
+    // POST: api/tracks/{id}/distribute
+    [HttpPost("{id:guid}/distribute")]
+    public async Task<IActionResult> DistributeTrack(
+        [FromRoute] Guid id,
+        [FromBody] DistributeTrackDto dto,
+        CancellationToken cancellationToken)
+    {
+        var command = new DistributeTrackCommand(id, dto);
+        var result = await _sender.Send(command, cancellationToken);
+
+        return result.IsSuccess ? NoContent() : result.Problem();
+    }
 }
+

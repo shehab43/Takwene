@@ -20,18 +20,14 @@ public sealed class GetTrackDetailsQueryHandler : IRequestHandler<GetTrackDetail
 
     public async Task<Result<TrackDetailsResponse>> Handle(GetTrackDetailsQuery request, CancellationToken cancellationToken)
     {
-        var track = await _trackRepository.GetAll(t => t.Id == request.Id)
-            .Include(t => t.Artist)
-            .Include(t => t.TrackDistributions)
-                .ThenInclude(td => td.Dsp)
+        var response = await _trackRepository.GetAll(t => t.Id == request.Id)
+            .Project<TrackDetailsResponse>()
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (track == null)
+        if (response == null)
         {
             return Result.Failure<TrackDetailsResponse>(TrackErrors.NotFound);
         }
-
-        var response = track.Map<TrackDetailsResponse>();
 
         return Result.Success(response);
     }

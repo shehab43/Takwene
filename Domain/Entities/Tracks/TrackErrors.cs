@@ -45,5 +45,23 @@ namespace Domain.Entities.Tracks
             "Track.GenreMaxLength",
             "Genre cannot exceed 50 characters.",
             ErrorType.Validation);
+
+        public static readonly Error DspIdsRequired = new(
+            "Track.DspIdsRequired",
+            "At least one DSP ID is required.",
+            ErrorType.Validation);
+
+        public static readonly Error DspNotFound = Error.NotFound(
+            "Track.DspNotFound",
+            "One or more DSP IDs were not found.");
+
+        public static readonly Error TrackNotDistributable = new(
+            "Track.TrackNotDistributable",
+            "Track must be in Draft or Submitted status to distribute.",
+            ErrorType.Validation);
+
+        public static readonly Error DspAlreadyDistributed = Error.Confilct(
+            "Track.DspAlreadyDistributed",
+            "Track is already distributed to one or more of the specified DSPs.");
     }
 }
