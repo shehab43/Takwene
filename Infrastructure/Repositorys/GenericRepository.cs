@@ -43,7 +43,8 @@ namespace Infrastructure.Repositorys
             entity.DeletedAt = DateTime.UtcNow;
         }
 
-        public async Task<bool> DoesEntityExistAsync(Guid id) => await _dbSet.AnyAsync(e => e.Id == id && !e.IsDeleted);
+        public async Task<bool> DoesEntityExistAsync(Guid id, CancellationToken cancellationToken) => 
+            await _dbSet.AnyAsync(e => e.Id == id && !e.IsDeleted, cancellationToken);
 
         public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> expression, CancellationToken cancellationToken)
         {

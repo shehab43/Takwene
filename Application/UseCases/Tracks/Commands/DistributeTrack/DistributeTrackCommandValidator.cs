@@ -26,21 +26,20 @@ public sealed class DistributeTrackCommandValidator : AbstractValidator<Distribu
 
         RuleFor(x => x.TrackId)
             .NotEmpty().WithMessage("TrackId is required.")
-            .MustAsync(TrackExists).WithMessage(TrackErrors.NotFound.Description).WithErrorCode(TrackErrors.NotFound.Code)
-            .MustAsync(TrackIsDistributable).WithMessage(TrackErrors.TrackNotDistributable.Description).WithErrorCode(TrackErrors.TrackNotDistributable.Code);
+            .MustAsync(async (trackId, ct) => await _trackRepository.DoesEntityExistAsync(trackId, ct))
+                      .WithMessage(TrackErrors.NotFound.Description)
+                      .WithErrorCode(TrackErrors.NotFound.Code)
+            .MustAsync(async (trackId, ct) => await TrackIsDistributable(trackId, ct)).WithMessage(TrackErrors.TrackNotDistributable.Description).WithErrorCode(TrackErrors.TrackNotDistributable.Code);
 
         RuleFor(x => x.DistributeTrackDto.DspIds)
             .NotEmpty().WithMessage(TrackErrors.DspIdsRequired.Description).WithErrorCode(TrackErrors.DspIdsRequired.Code)
-            .MustAsync(AllDspsExist).WithMessage(TrackErrors.DspNotFound.Description).WithErrorCode(TrackErrors.DspNotFound.Code);
+            .MustAsync(async (dspIds, ct) => await AllDspsExist(dspIds, ct)).WithMessage(TrackErrors.DspNotFound.Description).WithErrorCode(TrackErrors.DspNotFound.Code);
 
         RuleFor(x => x)
-            .MustAsync(NoDuplicateDistributions).WithMessage(TrackErrors.DspAlreadyDistributed.Description).WithErrorCode(TrackErrors.DspAlreadyDistributed.Code);
+            .MustAsync(async (command, ct) => await NoDuplicateDistributions(command, ct)).WithMessage(TrackErrors.DspAlreadyDistributed.Description).WithErrorCode(TrackErrors.DspAlreadyDistributed.Code);
     }
 
-    private async Task<bool> TrackExists(Guid trackId, CancellationToken cancellationToken)
-    {
-        return await _trackRepository.DoesEntityExistAsync(trackId);
-    }
+  
 
     private async Task<bool> TrackIsDistributable(Guid trackId, CancellationToken cancellationToken)
     {
@@ -54,7 +53,7 @@ public sealed class DistributeTrackCommandValidator : AbstractValidator<Distribu
     {
         foreach (var dspId in dspIds)
         {
-            var exists = await _dspRepository.DoesEntityExistAsync(dspId);
+            var exists = await _dspRepository.DoesEntityExistAsync(dspId, cancellationToken);
             if (!exists) return false;
         }
         return true;

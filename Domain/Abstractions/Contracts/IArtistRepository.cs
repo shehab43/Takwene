@@ -4,5 +4,6 @@ namespace Domain.Abstractions.Contracts;
 
 public interface IArtistRepository : IGenericRepository<Artist>
 {
-    // You can add specific methods for Artist here if needed in the future
+    Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default);
+    Task<bool> ArtistExists(Guid artistId, CancellationToken cancellationToken);
 }

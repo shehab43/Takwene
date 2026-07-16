@@ -63,5 +63,9 @@ namespace Domain.Entities.Tracks
         public static readonly Error DspAlreadyDistributed = Error.Confilct(
             "Track.DspAlreadyDistributed",
             "Track is already distributed to one or more of the specified DSPs.");
+        public static readonly Error InvalidStatus = new(
+            "Track.InvalidStatus",
+            "The specified track status is invalid.",
+            ErrorType.Validation);
     }
 }

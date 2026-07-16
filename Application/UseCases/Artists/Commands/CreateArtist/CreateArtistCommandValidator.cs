@@ -13,6 +13,7 @@ public sealed class CreateArtistCommandValidator : AbstractValidator<CreateArtis
         _artistRepository = artistRepository;
 
         RuleFor(x => x.CreateArtistDto.Name)
+            
             .NotEmpty().WithMessage(ArtistErrors.NameIsRequired.Description)
             .MaximumLength(100).WithMessage(ArtistErrors.NameMaxLength.Description);
 
@@ -20,16 +21,15 @@ public sealed class CreateArtistCommandValidator : AbstractValidator<CreateArtis
             .NotEmpty().WithMessage(ArtistErrors.EmailIsRequired.Description)
             .EmailAddress().WithMessage(ArtistErrors.EmailIsInvalid.Description)
             .MaximumLength(1000).WithMessage(ArtistErrors.EmailMaxLength.Description)
-            .MustAsync(BeUniqueEmail).WithMessage(ArtistErrors.EmailConflict.Description);
+            .MustAsync(async (data, cancellationToken) =>
+                !await artistRepository.ExistsByEmailAsync(data, cancellationToken))
+                .WithMessage(ArtistErrors.EmailConflict.Description)
+                .WithErrorCode(ArtistErrors.EmailConflict.Code);
 
-        RuleFor(x => x.CreateArtistDto.country)
+
+            RuleFor(x => x.CreateArtistDto.country)
             .NotEmpty().WithMessage(ArtistErrors.CountryIsRequired.Description)
             .MaximumLength(20).WithMessage(ArtistErrors.CountryMaxLength.Description);
     }
 
-    private async Task<bool> BeUniqueEmail(string email, CancellationToken cancellationToken)
-    {
-        var emailExists = await _artistRepository.AnyAsync(a => a.Email == email, cancellationToken);
-        return !emailExists; // Must return true if valid (unique)
-    }
 }

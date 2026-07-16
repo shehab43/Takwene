@@ -18,7 +18,7 @@ namespace Domain.Abstractions.Contracts
         Task<TEntity?> GetByIdAsync(Guid id);
         Task<TEntity?> GetFirstOrDefaultAsync(Expression<Func<TEntity, bool>> expression, CancellationToken cancellationToken);
         void Delete(TEntity entity);
-        Task<bool> DoesEntityExistAsync(Guid id);
+        Task<bool> DoesEntityExistAsync(Guid id, CancellationToken cancellationToken);
         Task<bool> AnyAsync(Expression<Func<TEntity, bool>> expression, CancellationToken cancellationToken);
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 

@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Application.UseCases.Tracks.Commands.CreateTrack;
 using Application.UseCases.Tracks.Commands.DistributeTrack;
+using Application.UseCases.Tracks.Commands.UpdateTrackStatus;
 using Application.UseCases.Tracks.Queries.GetTrackDetails;
 using Application.UseCases.Tracks.Queries.GetTracks;
 using Domain.Entities.Tracks;
@@ -70,5 +71,17 @@ public sealed class TracksController : ControllerBase
 
         return result.IsSuccess ? NoContent() : result.Problem();
     }
+
+    [HttpPatch("{id:guid}/status")]
+    public async Task<IActionResult> UpdateTrackStatus(
+        [FromRoute] Guid id,
+        [FromBody] UpdateTrackStatusDto dto,
+        CancellationToken cancellationToken)
+    {
+        var command = new UpdateTrackStatusCommand(id, dto);
+        var result = await _sender.Send(command, cancellationToken);
+
+        return result.IsSuccess ? NoContent() : result.Problem();
+    }       
 }
 
