@@ -1,0 +1,118 @@
+<div class="track-list-container">
+  <header class="track-list-header">
+    <h1>Tracks</h1>
+
+    <div class="filters">
+      <div class="filter-group">
+        <label for="genreFilter">Genre</label>
+        <input
+          id="genreFilter"
+          type="search"
+          placeholder="Filter by genre..."
+          aria-label="Filter tracks by genre"
+          [ngModel]="genreFilter()"
+          (ngModelChange)="onGenreChange($event)"
+        />
+      </div>
+
+      <div class="filter-group">
+        <label for="statusFilter">Status</label>
+        <select
+          id="statusFilter"
+          aria-label="Filter tracks by status"
+          [ngModel]="statusFilter()"
+          (ngModelChange)="onStatusChange($event)"
+        >
+          @for (opt of statusOptions(); track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="loading-overlay" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading tracks...</p>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error-banner" role="alert">
+      <span class="error-icon" aria-hidden="true">⚠</span>
+      <span>{{ error() }}</span>
+      <button type="button" class="btn btn-retry" (click)="loadTracks()">Retry</button>
+    </div>
+  }
+
+  @if (!loading() && !error()) {
+    @if (tracks().length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">🎵</span>
+        <p>No tracks found</p>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="track-table">
+          <thead>
+            <tr>
+              <th scope="col">Title</th>
+              <th scope="col">ISR</th>
+              <th scope="col">Genre</th>
+              <th scope="col">Release Date</th>
+              <th scope="col">Status</th>
+              <th scope="col">Artist</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (track of tracks(); track track.id) {
+              <tr
+                class="track-row track-row-link"
+                [routerLink]="['/tracks', track.id]"
+                tabindex="0"
+                role="link"
+                [attr.aria-label]="'View details for ' + track.title"
+              >
+                <td class="track-title">{{ track.title }}</td>
+                <td class="track-isr">{{ track.isr }}</td>
+                <td><span class="genre-badge">{{ track.genre }}</span></td>
+                <td>{{ track.releaseDate | date: 'mediumDate' }}</td>
+                <td>
+                  <span [class]="getStatusClass(track.status)">
+                    {{ getStatusLabel(track.status) }}
+                  </span>
+                </td>
+                <td>{{ track.artistName }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="pagination" aria-label="Track list pagination">
+        <button
+          type="button"
+          class="btn btn-page"
+          [disabled]="!hasPreviousPage()"
+          (click)="previousPage()"
+        >
+          ← Previous
+        </button>
+
+        <span class="page-info">
+          Page {{ pageNumber() }} of {{ displayPageCount() }}
+        </span>
+
+        <button
+          type="button"
+          class="btn btn-page"
+          [disabled]="!hasNextPage()"
+          (click)="nextPage()"
+        >
+          Next →
+        </button>
+      </nav>
+    }
+  }
+</div>

@@ -1,0 +1,99 @@
+<div class="track-detail-container">
+  <header class="track-detail-header">
+    <a routerLink="/track-list" class="back-link">← Back to tracks</a>
+
+    @if (track(); as trackDetails) {
+      <h1>{{ trackDetails.title }}</h1>
+    } @else if (!loading() && !error()) {
+      <h1>Track details</h1>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="loading-overlay" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading track details...</p>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error-banner" role="alert">
+      <span class="error-icon" aria-hidden="true">⚠</span>
+      <span>{{ error() }}</span>
+      <button type="button" class="btn btn-retry" (click)="retry()">Retry</button>
+    </div>
+  }
+
+  @if (!loading() && !error() && track(); as trackDetails) {
+    <section class="info-card" aria-labelledby="track-info-heading">
+      <h2 id="track-info-heading">Track information</h2>
+
+      <dl class="info-grid">
+        <div class="info-item">
+          <dt>Title</dt>
+          <dd>{{ trackDetails.title }}</dd>
+        </div>
+        <div class="info-item">
+          <dt>ISR</dt>
+          <dd class="mono">{{ trackDetails.isr }}</dd>
+        </div>
+        <div class="info-item">
+          <dt>Genre</dt>
+          <dd><span class="genre-badge">{{ trackDetails.genre }}</span></dd>
+        </div>
+        <div class="info-item">
+          <dt>Release date</dt>
+          <dd>{{ trackDetails.releaseDate | date: 'mediumDate' }}</dd>
+        </div>
+        <div class="info-item">
+          <dt>Status</dt>
+          <dd>
+            <span [class]="getTrackStatusClass(trackDetails.status)">
+              {{ getTrackStatusLabel(trackDetails.status) }}
+            </span>
+          </dd>
+        </div>
+        <div class="info-item">
+          <dt>Artist</dt>
+          <dd>{{ trackDetails.artistName }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="distributions-section" aria-labelledby="distributions-heading">
+      <h2 id="distributions-heading">DSP distributions</h2>
+
+      @if (hasDistributions(trackDetails.trackDistributions)) {
+        <div class="table-wrapper">
+          <table class="distribution-table">
+            <thead>
+              <tr>
+                <th scope="col">DSP</th>
+                <th scope="col">Submitted</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (distribution of trackDetails.trackDistributions; track distribution.dspId) {
+                <tr>
+                  <td class="dsp-name">{{ distribution.dspName }}</td>
+                  <td>{{ distribution.submittedAt | date: 'medium' }}</td>
+                  <td>
+                    <span [class]="getDistributionStatusClass(distribution.status)">
+                      {{ getDistributionStatusLabel(distribution.status) }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">📡</span>
+          <p>This track has not been distributed to any DSP yet.</p>
+        </div>
+      }
+    </section>
+  }
+</div>
