@@ -1,7 +1,9 @@
 using Application;
 using Application.Abstractions.Authentication;
+using Domain.Entities.Users;
 using Infrastructure;
 using Infrastructure.Database;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Serilog;
 using SharpGrip.FluentValidation.AutoValidation.Mvc.Extensions;
@@ -24,13 +26,26 @@ builder.Services
 
 var app = builder.Build();
 
-
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-    var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
- 
+
+    await db.Database.MigrateAsync();
+
+    if (!await db.Users.AnyAsync())
+    {
+        db.Users.Add(new User
+        {
+            Email = "admin@takwene.com",
+            PasswordHash = hasher.Hash("Admin123!"),
+            Role = UserRole.Admin
+        });
+
+        await db.SaveChangesAsync();
+    }
+    
+    await DatabaseSeeder.SeedAsync(db);
 }
 
 // Configure the HTTP request pipeline.

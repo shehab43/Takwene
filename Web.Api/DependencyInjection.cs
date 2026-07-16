@@ -9,8 +9,6 @@ namespace Web.Api
         {
             services.AddExceptionHandler<GlobalExceptionHandler>();
             services.AddProblemDetails();
-            services.Configure<RefreshTokenCookieOptions>(
-                configuration.GetSection(RefreshTokenCookieOptions.SectionName));
 
             var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? ["https://localhost:4200"];
             services.AddCors(options =>

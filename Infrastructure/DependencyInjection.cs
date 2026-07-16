@@ -31,6 +31,7 @@ namespace Infrastructure
             services.AddScoped<IArtistRepository, ArtistRepository>();
             services.AddScoped<ITrackRepository, TrackRepository>();
             services.AddScoped<IDspRepository, DspRepository>();
+            services.AddScoped<IUserRepository, UserRepository>();
             return services;
         }
 

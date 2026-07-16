@@ -1,10 +1,6 @@
-﻿
-namespace Application.Abstractions.Authentication;
+﻿namespace Application.Abstractions.Authentication;
 
 public interface ITokenProvider
 {
-
-    string GenerateRefreshToken();
-
-    string HashRefreshToken(string token);
+    string CreateAccessToken(Guid userId, string email, string role);
 }

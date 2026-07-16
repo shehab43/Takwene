@@ -2,6 +2,7 @@ using Domain.Entities;
 using Domain.Entities.Artists;
 using Domain.Entities.Dsps;
 using Domain.Entities.Tracks;
+using Domain.Entities.Users;
 using Infrastructure.Excetension;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +27,8 @@ namespace Infrastructure.Database
         
         public DbSet<Artist> Artists { get; set; }
 
+        public DbSet<User> Users { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -35,6 +38,9 @@ namespace Infrastructure.Database
               .HasQueryFilter(x => !x.IsDeleted);
 
             modelBuilder.Entity<Artist>().
+                HasQueryFilter(x => !x.IsDeleted);
+
+            modelBuilder.Entity<User>().
                 HasQueryFilter(x => !x.IsDeleted);
 
             modelBuilder.Entity<Dsp>().
