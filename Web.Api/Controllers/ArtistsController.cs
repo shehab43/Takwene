@@ -30,6 +30,7 @@ public sealed class ArtistsController : ControllerBase
 
     // POST: api/artists
     [HttpPost]
+    [Authorize]
     public async Task<IActionResult> CreateArtist([FromBody] CreateArtistCommand command, CancellationToken cancellationToken)
     {
         var result = await _sender.Send(command, cancellationToken);
